@@ -1,0 +1,5 @@
+3) Create KieBase : org.drools.model.impl.RuleImpl -> org.drools.core.definitions.rule.impl.RuleImpl
+
+* CanonicalKieModule.createKieBase()
+  * CanonicalKieModule.createKiePackages()
+  * KiePackagesBuilder.compileRule()

@@ -3,4 +3,4 @@
 * CanonicalKieModule.createKieBase()
   * CanonicalKieModule.createKiePackages()
   * KiePackagesBuilder.compileRule()
-    * Now turns into internal instances (Pattern, LambdaConstraint, LambdaConsequence etc.)
+    * Now turns into internal instances (Pattern, LambdaConstraint, LambdaConsequence etc.) which are almost final representation of "Rule" elements.

@@ -1,4 +1,4 @@
-# RuleContext has allDeclarations, scopedDeclarations, definedVars
+### RuleContext has allDeclarations, scopedDeclarations, definedVars
 * allDeclarations
 * scopedDeclarations
 * definedVars

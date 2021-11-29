@@ -1,4 +1,5 @@
-### RuleContext has allDeclarations, scopedDeclarations, definedVars
+### RuleContext fields
 * allDeclarations
 * scopedDeclarations
 * definedVars
+* currentScope

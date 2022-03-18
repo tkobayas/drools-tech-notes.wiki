@@ -16,6 +16,6 @@
 
 * Similarly, you can still use the old API approach in Drools 7 : https://github.com/tkobayas/kiegroup-examples/tree/master/Ex-old-API-7.54
 
-* But anyway, new KIE APIs are strongly recommended : 
+* **But anyway, new KIE APIs are strongly recommended** : 
     * https://github.com/tkobayas/kiegroup-examples/tree/master/Ex-basic-drl-7.61
     * https://github.com/tkobayas/kiegroup-examples/tree/master/Ex-KieFileSystem-7.61

@@ -19,3 +19,6 @@
 * **But anyway, new KIE APIs are strongly recommended** : 
     * https://github.com/tkobayas/kiegroup-examples/tree/master/Ex-basic-drl-7.61
     * https://github.com/tkobayas/kiegroup-examples/tree/master/Ex-KieFileSystem-7.61
+
+* Official upgrade recipe: https://github.com/tkobayas/drools-tech-notes/wiki/Migration-from-old-Drools-version
+    * Doesn't contain API details though

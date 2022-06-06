@@ -1,3 +1,10 @@
+2) Build All
+* `KieBuilder kieBuilder = ks.newKieBuilder(kfs).buildAll( ExecutableModelProject.class);`
+  * KieBuilderImpl.buildAll()
+    * It uses CanonicalModelKieProject as kProject to build
+    * Then produces CanonicalKieModule
+
+
 3) Create KieBase
 
 * CanonicalKieModule.createKieBase()

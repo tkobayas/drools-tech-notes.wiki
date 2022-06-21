@@ -6,7 +6,7 @@
     * `ClassFieldAccessorFactory.getClassFieldReader()` -> `ClassFieldInspectorImpl.processClassWithoutByteCode()` で index 含め保持される 
 ### exec-model
 * property reactivity
-    * **Mask:** `ClassUtils.getAccessibleProperties()` -> `AlphaNode.declaredMask` になる
-    * **React:** `ClassUtils.getAccessibleProperties()` -> `SingleDrlxParseSuccess.reactOnProperties` になる -> `D.reactOn("name")` -> `ReactivitySpecs(DomainClassMetadata metadata, String... props)` -> `BitMaskUtil.calculatePatternMask()` は metadata.getPropertyIndex に依存する
+    * **Mask:** `ClassUtils.getAccessibleProperties()` -> `SingleDrlxParseSuccess.reactOnProperties` になる -> `D.reactOn("name")` -> `ReactivitySpecs(DomainClassMetadata metadata, String... props)` -> `BitMaskUtil.calculatePatternMask()` は metadata.getPropertyIndex に依存する。その後、`AlphaNode.calculateDeclaredMask()` -> `LambdaConstraint.getListenedPropertyMask()` 経由で `AlphaNode.declaredMask` になる
+    * **React:** 
 * index
     *  `D.alphaIndexedBy(..., ..., xxx_Metadata_INSTANCE.getPropertyIndex("age"), ...)` -> `ConstraintEvaluator.constraint.index` -> `LambdaReadAccessor.index` よって metadata.getPropertyIndex に依存する

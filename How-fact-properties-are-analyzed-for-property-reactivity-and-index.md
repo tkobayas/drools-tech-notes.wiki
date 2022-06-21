@@ -7,6 +7,6 @@
 ### exec-model
 * property reactivity
     * **Mask:** `ClassUtils.getAccessibleProperties()` -> `SingleDrlxParseSuccess.reactOnProperties` になる -> `D.reactOn("name")` -> `ReactivitySpecs(DomainClassMetadata metadata, String... props)` -> `BitMaskUtil.calculatePatternMask()` は metadata.getPropertyIndex に依存する。その後、`AlphaNode.calculateDeclaredMask()` -> `LambdaConstraint.getListenedPropertyMask()` 経由で `AlphaNode.declaredMask` になる
-    * **React:** 
+    * **React:** `Consequence.rewriteRHS()` -> `Consequence.findModifiedProperties()`
 * index
     *  `D.alphaIndexedBy(..., ..., xxx_Metadata_INSTANCE.getPropertyIndex("age"), ...)` -> `ConstraintEvaluator.constraint.index` -> `LambdaReadAccessor.index` よって metadata.getPropertyIndex に依存する

@@ -4,8 +4,9 @@
 Then, how 7.59.0.Final was working?
 - Press "step"
     - When rule "set a value" is fired, `Cell [8,4]: ` is modified.
+    - `PropagationEntry.Update.execute` detaches handle's `linkedTuples`. They are `rightTupleImpl`s belong to each BetaNodes.
     - `ObjetTypeNode.modifyObject` propagates the modification to sink nodes.
-    - `JoinNode(BetaNode).modifyObject` calls `doDeleteRightTuple` for other JoinNodes so it will be deleted later.
+    - `JoinNode(BetaNode).modifyObject` calls `doDeleteRightTuple` for other JoinNodes so `rightTupleImpl` will be deleted later (2nd step).
     - Only one rightTuple (which has the same `rightInputOtnId`) is passed to `doUpdateRightTuple`.
     - `CellRow:Row 8` is also added to deleteFirst
 - 2nd "step"

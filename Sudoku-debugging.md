@@ -8,4 +8,6 @@ Then, how 7.59.0.Final was working?
     - `JoinNode(BetaNode).modifyObject` calls `doDeleteRightTuple` for other JoinNodes so it will be deleted later.
     - Only one rightTuple (which has the same `rightInputOtnId`) is passed to `doUpdateRightTuple`.
     - `CellRow:Row 8` is also added to deleteFirst
-- 
+- 2nd "step"
+    - In `PhreakJoinNode`, `srcRightTuples` has `Deleted: ... .Cell:[8,4]: 1` so `RuleTerminalNodeLeftTuple` for "set a value" is finally deleted. "set a value" is not fired.
+    - Then, rule "eliminate a value from Cell" is evaluated and fired.

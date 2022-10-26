@@ -1,6 +1,6 @@
 ### Non exec-model
 * property reactivity
-    * **Mask:** `ClassUtils.getAccessibleProperties()` -> `AlphaNode.declaredMask` になる
+    * **Mask:** `ClassUtils.getAccessibleProperties()` を使い、`AlphaNode.calculateDeclaredMask()` で `AlphaNode.declaredMask` が計算される
     * **React:** `AsmUtil.parseModifiedProperties()` -> `modificationMask` は `ClassUtils.getAccessibleProperties()` 内の index に依存する
 * index
     * `ClassFieldAccessorFactory.getClassFieldReader()` -> `ClassFieldInspectorImpl.processClassWithoutByteCode()` で index 含め保持される 

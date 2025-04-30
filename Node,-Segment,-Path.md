@@ -8,8 +8,8 @@ https://kie.apache.org/docs/10.0.x/drools/drools/rule-engine/index.html#phreak-r
     - NotNode : `not`
     - FromNode : `from`
     - AccumulateNode : `accumulate`
-    - LeftInputAdaptorNode : an adaptor to make a node a left-input to the next beta node
-    - RightInputAdaptorNode : an adaptor to make a subnetwork a right-input to the next beta node
+    - LeftInputAdaptorNode : an adaptor to make a node as a left-input to the next beta node
+    - RightInputAdaptorNode : an adaptor to make a subnetwork as a right-input to the next beta node
     - RuleTerminalNode : End point which means a Rule is matched
     - ...
 - Segment : a set of Nodes, which forms a segment in Rete network (e.g. [JoinNode -> RuleTerminalNode]). ObjectTypeNode/AlphaNode are not included.

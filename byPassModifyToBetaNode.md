@@ -17,3 +17,40 @@
         }
     }
 ```
+
+For example, we have a rule like this
+```
+rule R1
+    when
+        $p : Person( name == "Paul" )
+    then
+        modify( $p ) { setAge(10) }
+end
+rule R2
+    when
+        String( )
+        $p : Person( name == "John")
+    then
+        list.add("R2 : " + $p.getName());
+end
+```
+Rete is
+```
+    [ObjectTypeNode(3)::EntryPoint::DEFAULT objectType=[ClassObjectType class=org.drools.model.codegen.execmodel.domain.Person] expiration=-1ms ]
+        [AlphaNode(4) constraint=name == "Paul"]
+            [AlphaTerminalNode(5)]
+                [RuleTerminalNode(6): rule=R1]
+        [AlphaNode(9) constraint=name == "John"]
+            [JoinNode(10) - [ClassObjectType class=org.drools.model.codegen.execmodel.domain.Person]]
+                [RuleTerminalNode(11): rule=R2]
+    [ObjectTypeNode(7)::EntryPoint::DEFAULT objectType=[ClassObjectType class=java.lang.String] expiration=-1ms ]
+        [LeftInputAdapterNode(8)]
+            [JoinNode(10) - [ClassObjectType class=org.drools.model.codegen.execmodel.domain.Person]]
+```
+
+Test code:
+```java
+        ksession.insert("go");
+        ksession.insert(new Person("Paul", 20));
+        ksession.fireAllRules();
+```

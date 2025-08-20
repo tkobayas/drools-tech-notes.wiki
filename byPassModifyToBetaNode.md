@@ -54,3 +54,6 @@ Test code:
         ksession.insert(new Person("Paul", 20));
         ksession.fireAllRules();
 ```
+
+When `$p` is updated, it goes through `AlphaNode.modifyObject`. Updating `age` means that it doesn't trigger property reactivity of AlphaNode(4) `name == "Paul"` and AlphaNode(9) `name == "John"`. So `context.getModificationMask().intersects(inferredMask)` is `false`. It goes to `byPassModifyToBetaNode` regardless the `Person` passes the constraint `name == "Paul"` / `name == "John"` or not.
+

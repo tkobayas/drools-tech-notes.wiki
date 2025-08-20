@@ -55,5 +55,45 @@ Test code:
         ksession.fireAllRules();
 ```
 
-When `$p` is updated, it goes through `AlphaNode.modifyObject`. Updating `age` means that it doesn't trigger property reactivity of AlphaNode(4) `name == "Paul"` and AlphaNode(9) `name == "John"`. So `context.getModificationMask().intersects(inferredMask)` is `false`. It goes to `byPassModifyToBetaNode` regardless the `Person` passes the constraint `name == "Paul"` / `name == "John"` or not.
+When `$p` is updated, it goes through `AlphaNode.modifyObject`. Updating `age` means that it doesn't trigger property reactivity of AlphaNode(4) `name == "Paul"` and AlphaNode(9) `name == "John"`. So `context.getModificationMask().intersects(inferredMask)` is `false`. It goes to `byPassModifyToBetaNode` regardless whether the `Person` passes the constraint `name == "Paul"` / `name == "John"` or not.
 
+For AlphaTerminalNode, it checks the modificationMask with inferredMask. If it doesn't intersect (= doesn't trigger property reactivity), the tuple doesn't go further.
+```java
+    @Override
+    public void modifyObject(InternalFactHandle factHandle, ModifyPreviousTuples modifyPreviousTuples, PropagationContext context, ReteEvaluator reteEvaluator) { 
+    ...
+                if ( context.getModificationMask().intersects( rtn.getLeftInferredMask() ) ) {
+                    leftTuple = TupleFactory.createLeftTuple( rtn, factHandle, true );
+                    leftTuple.setPropagationContext( context );
+                    PhreakRuleTerminalNode.doLeftTupleInsert( rtn, executor, activationsManager, agendaItem, (RuleTerminalNodeLeftTuple) leftTuple );
+                }
+    ...
+    }
+```
+
+For JoinNode(BetaNode), it checks the modificationMask with rightInferredMask. If it doesn't intersect (= doesn't trigger property reactivity), the tuple doesn't go further.
+```java
+    public void modifyObject(InternalFactHandle factHandle, ModifyPreviousTuples modifyPreviousTuples, PropagationContext context, ReteEvaluator reteEvaluator) {
+        ....
+
+        if ( rightTuple != null && rightTuple.getInputOtnId().equals(getRightInputOtnId()) ) {
+            modifyPreviousTuples.removeRightTuple(partitionId);
+            rightTuple.reAdd();
+            if ( context.getModificationMask().intersects(getRightInferredMask()) ) {
+                // RightTuple previously existed, so continue as modify
+                rightTuple.setPropagationContext( context );  // only update, if the mask intersects
+
+                BetaMemory bm = getBetaMemory(this, reteEvaluator);
+                rightTuple.setPropagationContext( context );
+                doUpdateRightTuple(rightTuple, reteEvaluator, bm);
+            } else if (rightTuple.getMemory() != null) {
+                reorderRightTuple(reteEvaluator, rightTuple);
+            }
+        } else {
+            if ( context.getModificationMask().intersects(getRightInferredMask()) ) {
+                // RightTuple does not exist for this node, so create and continue as assert
+                assertObject( factHandle, context, reteEvaluator );
+            }
+        }
+    }
+``` 

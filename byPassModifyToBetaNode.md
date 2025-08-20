@@ -1,3 +1,5 @@
+As of 2025/08/20 main branch (= after 10.1.0):
+
 `AlphaNode`
 ```java
     public void modifyObject(final InternalFactHandle factHandle,

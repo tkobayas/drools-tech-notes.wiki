@@ -1,3 +1,5 @@
+As of 2025/08/28 main branch (after 10.1.0 release)
+
 https://github.com/apache/incubator-kie-drools/blob/main/drools-mvel/src/main/java/org/drools/mvel/evaluators/SetEvaluatorsDefinition.java
 
 SetEvaluatorsDefinition has various inner classes that implement `BaseEvaluator`, so it seems to be used when some operators (e.g. `contains`, `memberOf`) are evaluated.

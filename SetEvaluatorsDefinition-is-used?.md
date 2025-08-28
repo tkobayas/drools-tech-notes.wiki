@@ -8,4 +8,6 @@ However, when debugging `ContainsTest` or `MemberOfTest`, these classes are not 
 
 `MVELConstraintBuilder.buildVariableConstraint` checks if the operator can be handled by MVEL https://github.com/apache/incubator-kie-drools/blob/main/drools-mvel/src/main/java/org/drools/mvel/MVELConstraintBuilder.java#L183 . If yes, the expression will be passed to MVEL without `Evaluator`.
 
+`MVELConstraintBuilder.USE_MVEL_EXPRESSION` is a hard-coded switch to change the behavior, but it doesn't seem to be required.
+
 Probably MatchesEvaluatorsDefinition is not used in the similar way (`~=` is supported by MVEL).

@@ -27,5 +27,5 @@ Steps:
     - DefaultVisitorAdapter.java : implement visit method with UnsupportedOperationException like other methods
     - ConcreteSyntaxModel.java : put to concreteSyntaxModelByClass, aligning with the print visitor output
     - TypeExtractor.java : add visit method for the AST node so that ResolvedType can be returned.
-    - `Wrong number of type arguments: 1; required: 2` is raised when a generics class is processed. change `AbstractContextStatement<?>` to `AbstractContextStatement<?, ?>`
+    - `Wrong number of type arguments: 1; required: 2` may be raised when a generics class is processed. change `AbstractContextStatement<?>` to `AbstractContextStatement<?, ?>`
 - Add type resolve test (TypeResolveTest) in mvel3

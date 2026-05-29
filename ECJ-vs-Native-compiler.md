@@ -56,6 +56,7 @@ It reduced some initial overhead, but not much in the long run. Also the caching
 
 # async-profiler
 
-[NATIVE report](https://github.com/tkobayas/kie-benchmarks/blob/ECJ-vs-Native/drools-benchmarks-parent/drools-benchmarks-quick/profile-cpu/org.drools.benchmarks.quick.CompilePojoClassesBenchmark.compile-AverageTime-compilerType-NATIVE-numberOfClasses-1000/flame-cpu-forward.html)
-[ECLIPSE report](https://github.com/tkobayas/kie-benchmarks/blob/ECJ-vs-Native/drools-benchmarks-parent/drools-benchmarks-quick/profile-cpu/org.drools.benchmarks.quick.CompilePojoClassesBenchmark.compile-AverageTime-compilerType-ECLIPSE-numberOfClasses-1000/flame-cpu-forward.html) 
+Download the report HTML, and then open it with your local browser.
+* [NATIVE report](https://github.com/tkobayas/kie-benchmarks/blob/ECJ-vs-Native/drools-benchmarks-parent/drools-benchmarks-quick/profile-cpu/org.drools.benchmarks.quick.CompilePojoClassesBenchmark.compile-AverageTime-compilerType-NATIVE-numberOfClasses-1000/flame-cpu-forward.html)
+* [ECLIPSE report](https://github.com/tkobayas/kie-benchmarks/blob/ECJ-vs-Native/drools-benchmarks-parent/drools-benchmarks-quick/profile-cpu/org.drools.benchmarks.quick.CompilePojoClassesBenchmark.compile-AverageTime-compilerType-ECLIPSE-numberOfClasses-1000/flame-cpu-forward.html) 
 

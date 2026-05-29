@@ -1,3 +1,5 @@
+# Compiling drools exec-model generated codes
+
 In https://github.com/apache/incubator-kie-drools/issues/6576#issuecomment-4455852370 , I have found that Eclipse Compiler (ECJ) is 5x faster than Native Compiler (JDK built-in) when compiling drools exec-model generated codes.
 
 ```
@@ -16,6 +18,8 @@ BuildKJarFromResourceBenchmark.createKJarFromResource              500          
 BuildKJarFromResourceBenchmark.createKJarFromResource             1000                 true  avgt    5  1827.032 ± 33.900  ms/op
 ```
 
+# Simple POJO benchmark
+
 Then I did simple POJO compilation benchmark.
 
 https://github.com/tkobayas/kie-benchmarks/blob/ECJ-vs-Native/drools-benchmarks-parent/drools-benchmarks-quick/src/main/java/org/drools/benchmarks/quick/CompilePojoClassesBenchmark.java
@@ -31,6 +35,8 @@ CompilePojoClassesBenchmark.compile         ECLIPSE                100  avgt   1
 CompilePojoClassesBenchmark.compile         ECLIPSE               1000  avgt   15   31.574 ± 0.298  ms/op
 ```
 ECJ is still much faster.
+
+# Possible improvement in NativeJavaCompiler (Not a real solution)
 
 Firstly, I wonder if NativeJavaCompiler uses the native compiler API inefficiently. Claude suggested that
 1) Cache StandardJavaFileManager (https://github.com/apache/incubator-kie-drools/commit/1d3e41ca78594b178794870203b5476cb613d3d9)

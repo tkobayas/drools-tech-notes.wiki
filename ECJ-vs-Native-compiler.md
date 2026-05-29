@@ -37,13 +37,13 @@ Firstly, I wonder if NativeJavaCompiler uses the native compiler API inefficient
 2) Cache classesInExternalJars (https://github.com/apache/incubator-kie-drools/commit/4c4345825f669897871cebdf277b9fee38d04794)
 
 ```
-Benchmark                            (compilerType)  (numberOfClasses)  Mode  Cnt    Score    Error  Units
-CompilePojoClassesBenchmark.compile          NATIVE                 10  avgt    5   23.145 ±  2.866  ms/op
-CompilePojoClassesBenchmark.compile          NATIVE                100  avgt    5   34.248 ±  1.081  ms/op
-CompilePojoClassesBenchmark.compile          NATIVE               1000  avgt    5  167.813 ± 18.344  ms/op
-CompilePojoClassesBenchmark.compile         ECLIPSE                 10  avgt    5    0.865 ±  0.030  ms/op
-CompilePojoClassesBenchmark.compile         ECLIPSE                100  avgt    5    3.330 ±  0.082  ms/op
-CompilePojoClassesBenchmark.compile         ECLIPSE               1000  avgt    5   31.225 ±  1.290  ms/op
+Benchmark                            (compilerType)  (numberOfClasses)  Mode  Cnt    Score   Error  Units
+CompilePojoClassesBenchmark.compile          NATIVE                 10  avgt   15   23.356 ± 0.478  ms/op
+CompilePojoClassesBenchmark.compile          NATIVE                100  avgt   15   34.351 ± 1.461  ms/op
+CompilePojoClassesBenchmark.compile          NATIVE               1000  avgt   15  164.662 ± 3.313  ms/op
+CompilePojoClassesBenchmark.compile         ECLIPSE                 10  avgt   15    0.873 ± 0.008  ms/op
+CompilePojoClassesBenchmark.compile         ECLIPSE                100  avgt   15    3.344 ± 0.033  ms/op
+CompilePojoClassesBenchmark.compile         ECLIPSE               1000  avgt   15   31.354 ± 0.240  ms/op
 ```
 
-It improved a little initial overhead, but not much. Also caching is not a safe solution in case of reusing the compiler in different settings.
+It reduced some initial overhead, but not much in the long run. Also the caching is not a safe solution in case of reusing the compiler in different settings.

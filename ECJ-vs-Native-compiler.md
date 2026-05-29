@@ -53,3 +53,9 @@ CompilePojoClassesBenchmark.compile         ECLIPSE               1000  avgt   1
 ```
 
 It reduced some initial overhead, but not much in the long run. Also the caching is not a safe solution in case of reusing the compiler in different settings.
+
+# async-profiler
+
+[NATIVE report](https://github.com/tkobayas/kie-benchmarks/blob/ECJ-vs-Native/drools-benchmarks-parent/drools-benchmarks-quick/profile-cpu/org.drools.benchmarks.quick.CompilePojoClassesBenchmark.compile-AverageTime-compilerType-NATIVE-numberOfClasses-1000/flame-cpu-forward.html)
+[ECLIPSE report](https://github.com/tkobayas/kie-benchmarks/blob/ECJ-vs-Native/drools-benchmarks-parent/drools-benchmarks-quick/profile-cpu/org.drools.benchmarks.quick.CompilePojoClassesBenchmark.compile-AverageTime-compilerType-ECLIPSE-numberOfClasses-1000/flame-cpu-forward.html) 
+

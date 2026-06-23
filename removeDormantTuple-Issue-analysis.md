@@ -459,3 +459,169 @@ public void modifyActiveTuple(RuleTerminalNodeLeftTuple tuple) {
 **Approach C (park in dormant)** is the simplest pragmatic fix for the no-loop/lock-on-active path specifically, with existing precedent in the codebase. It could be combined with Approach A for defense in depth.
 
 **Approach D** is the minimum viable fix but does not address the design concern about implicit state.
+
+---
+
+# Other Possible NPE Paths in removeDormantTuple
+
+Approach C (park no-loop/lock-on-active blocked tuples in dormantMatches) fixes the primary orphan-creation paths in `doLeftTupleInsert`. This document analyzes other code paths where a tuple could end up outside both `activeMatches` and `dormantMatches`, making it vulnerable to NPE in `removeDormantTuple` (or `LinkedList.remove()`).
+
+## 1. TMS `cancelActivation` Path — VULNERABLE
+
+### Orphan creation
+
+`removeActiveTuple` intentionally skips `addDormantTuple` when `stagedType == DELETE`:
+
+```java
+// RuleExecutor.removeActiveTuple
+public void removeActiveTuple(RuleTerminalNodeLeftTuple tuple) {
+    tuple.setQueued(false);
+    activeMatches.remove(tuple);
+    if (tuple.getStagedType() != Tuple.DELETE) {
+        addDormantTuple(tuple);
+    } // if Tuple.DELETE, the tuple should be removed entirely
+    ...
+}
+```
+
+This is correct by itself — a DELETE-staged tuple should leave both lists. The problem arises when TMS side effects cause a different tuple to hit this path prematurely.
+
+### Scenario
+
+1. Tuples A and B are both in `dormantMatches` for the same rule. A blocks B via `blockMatch()`.
+2. A fact change stages both A and B as DELETE.
+3. `doLeftDeletes` processes A first:
+   - `A.cancelActivation()` → `removeAllBlockersAndBlocked(A)` → B is unblocked
+   - `stageLeftTuple(B)` → `modifyActiveTuple(B)`: removes B from dormant, adds B to active
+   - A is removed from dormant via `removeDormantTuple(A)` — success
+4. `doLeftDeletes` processes B:
+   - `B.getMemory() != null` (B is in active from step 3) → `removeActiveTuple(B)`
+   - `stagedType == DELETE` → B is NOT added to dormant → **B is orphan**
+5. A subsequent UPDATE on B → `modifyActiveTuple(B)` → `removeDormantTuple(B)` → **NPE**
+
+### Applicability
+
+Requires `blockMatch()`, which is part of the declarative agenda — an **experimental feature**, off by default (`DeclarativeAgendaOption.DISABLED`), that must be explicitly enabled. The API javadoc warns it "may change or disable at any time." Without declarative agenda enabled, `blockMatch()` is unavailable, the `blocked`/`blockers` fields remain null, and `removeAllBlockersAndBlocked` is a complete no-op. This is a very narrow scenario.
+
+### Status
+
+**Not fixed by Approach C.** Would require Approach A (`MatchState` enum) or Approach D (guard in `removeDormantTuple`).
+
+## 2. `RuleTerminalNode.cancelMatch` — SAFE (orphan, but no subsequent NPE trigger)
+
+### What it does
+
+Called from `kcontext.cancelMatch()` in rule consequences (declarative agenda feature). Calls `doLeftDelete` directly, bypassing upstream beta node processing:
+
+```java
+// RuleTerminalNode.cancelMatch
+public void cancelMatch(InternalMatch match) {
+    if ( match.isQueued() ) {
+        TupleImpl leftTuple = match.getTuple();
+        if ( match.getRuleAgendaItem() != null ) {
+            if ( leftTuple.getMemory() != null ) {
+                leftTuple.getMemory().remove( leftTuple );
+            }
+        }
+        RuleExecutor ruleExecutor = ...;
+        PhreakRuleTerminalNode.doLeftDelete(..., ruleExecutor, leftTuple);
+    }
+}
+```
+
+The `isQueued()` guard means `cancelMatch` only operates on tuples in `activeMatches`. After `memory.remove(leftTuple)` clears the memory pointer, `doLeftDelete` finds `getMemory() == null` and `stagedType != DELETE` (the tuple was not staged via the network), so neither branch in `doLeftDelete` executes a list removal. The tuple ends up in neither list.
+
+### Why it's safe
+
+The tuple stays linked to its parent at the join node level (no `unlinkAndDeleteChildLeftTuple`), but `isQueued` remains `true` — it was never set to `false` because `removeActiveTuple` was never called. When a subsequent UPDATE reaches the tuple via the join node, `doLeftTupleUpdate` checks `!leftTuple.isQueued()` (line 229) — this is `false`, so `modifyActiveTuple` is never called. The update is silently ignored.
+
+### Note
+
+`cancelMatch` is NOT used by activation group clearing. `clearAndCancelActivationGroup` uses `internalMatch.remove()` → `dequeue()` → `removeActiveTuple()`, which moves the tuple to dormant (since `stagedType != DELETE`). That path is fully safe.
+
+## 3. Accumulate Result Tuple Reuse — SAFE
+
+### Non-standard lifecycle
+
+The accumulate node retains its result tuple in `AccumulateContextEntry.resultLeftTuple` and reuses the same instance across insert/delete/re-insert cycles. The result tuple is created with the `TupleImpl(InternalFactHandle, TupleImpl, Sink)` constructor, which sets `leftParent` but does NOT add the tuple to the parent's child chain (no `setFirstChild`/`setLastChild`/`handleNext` linking). The tuple is invisible to `getFirstChild()` iteration — only the accumulate node holds a reference.
+
+The lifecycle is controlled by the `isPropagated` flag, not by link/unlink:
+
+```java
+if ( accPropCtx.isPropagated()) {
+    if (isAllowed) {
+        trgLeftTuples.addUpdate(childLeftTuple);    // UPDATE
+    } else {
+        trgLeftTuples.addDelete(childLeftTuple);    // DELETE
+        accPropCtx.setPropagated( false );
+    }
+} else if (isAllowed) {
+    trgLeftTuples.addInsert(childLeftTuple);         // INSERT
+    accPropCtx.setPropagated( true );
+}
+```
+
+### After DELETE, the tuple is temporarily in neither list
+
+When the terminal node processes the accumulate's DELETE, the tuple is removed from `activeMatches` or `dormantMatches`. It is temporarily in neither list.
+
+### Why it's safe
+
+The `isPropagated` flag prevents any path from calling `removeDormantTuple` on the orphaned tuple:
+
+1. **No double-DELETE**: After DELETE, `isPropagated` is `false`. The accumulate can only stage INSERT next — never UPDATE or DELETE. `doLeftTupleInsert` calls `addActiveTuple` (or `addDormantTuple` if blocked), never `removeDormantTuple`.
+
+2. **No external triggers**: The result tuple is not in any parent's child chain. No other node can discover it via `getFirstChild()` iteration, so no external UPDATE or DELETE propagation can reach it.
+
+3. **Left parent deletion is guarded**: `propagateDelete()` checks `isPropagated()` before staging DELETE, preventing DELETE on a tuple that's already been removed.
+
+## 4. `PhreakBranchNode` Direct `doLeftDelete` — SAFE (leaked in dormant, no NPE)
+
+### What it does
+
+The branch node (`ConditionalBranchNode`) has two potential child tuples per parent: `rtnLeftTuple` (the conditional consequence branch) and `mainLeftTuple` (the default continuation). The helper class `BranchTuples` finds these by walking `leftTuple.getFirstChild()` and checking each child's sink.
+
+For the rtn branch, the branch node calls `removeActiveTuple` and `doLeftDelete` directly — no `unlinkAndDeleteChildLeftTuple`, no network-level DELETE staging. For the main branch, it uses the standard `deleteChildLeftTuple` pattern.
+
+### Delete path (lines 207-211)
+
+```java
+if (branchTuples.rtnLeftTuple != null) {
+    if ( branchTuples.rtnLeftTuple.getMemory() != null ) {
+        executor.removeActiveTuple(branchTuples.rtnLeftTuple);
+    }
+    PhreakRuleTerminalNode.doLeftDelete(activationsManager, executor, branchTuples.rtnLeftTuple);
+}
+```
+
+The same pattern appears in the update path (lines 145-148, 156-159) when the branch condition changes and the old rtn child must be deleted.
+
+### Why it's safe
+
+**Tuple in active** (`getMemory() != null`):
+1. `removeActiveTuple` → `stagedType != DELETE` (not staged by the network) → `addDormantTuple` → tuple moves to dormant
+2. `doLeftDelete` → `getMemory() == null`, `stagedType != DELETE` → neither branch fires
+3. Result: tuple leaks in dormant, but no `removeDormantTuple` call → no NPE
+
+**Tuple in dormant** (`getMemory() == null`):
+1. `removeActiveTuple` is skipped
+2. `doLeftDelete` → `getMemory() == null`, `stagedType != DELETE` → neither branch fires
+3. Result: tuple stays in dormant, no `removeDormantTuple` call → no NPE
+
+The rtn branch tuple is never staged as `Tuple.DELETE` by the network — it is found directly via `getBranchTuples`. Since `doLeftDelete`'s else-if requires `stagedType == DELETE`, the `removeDormantTuple` call is never reached. The child is also not unlinked from its parent, but this doesn't create an NPE risk.
+
+### Note
+
+The tuple leaked in dormant is a minor issue (it stays until the session is disposed), but not an NPE risk and not in scope for the `removeDormantTuple` fix.
+
+## Summary
+
+| Path | Orphan created? | NPE possible? | Fixed by Approach C? |
+|------|----------------|---------------|---------------------|
+| `doLeftTupleInsert` no-loop early return | Yes | Yes | **Yes** |
+| `doLeftTupleInsert` lock-on-active early return | Yes | Yes | **Yes** |
+| TMS `cancelActivation` side effects | Yes | Yes | **No** |
+| `cancelMatch` (declarative agenda) | Yes | No (`isQueued` guard) | N/A |
+| Accumulate result tuple reuse | Yes (temporary) | No (`isPropagated` guard) | N/A |
+| `PhreakBranchNode` direct `doLeftDelete` | No (leaked in dormant) | No (`stagedType != DELETE` guard) | N/A |
+| Activation group clearing | No (goes to dormant) | No | N/A |
